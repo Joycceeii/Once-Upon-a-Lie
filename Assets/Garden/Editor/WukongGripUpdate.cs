@@ -1,4 +1,4 @@
-// After the staff re-seat (grip_hold.py: elbow bent, staff through the fist): re-import Wukong and rebuild every scene that uses him,
+﻿// After the staff re-seat (grip_hold.py: elbow bent, staff through the fist): re-import Wukong and rebuild every scene that uses him,
 // then record idle + talk + walk in Interrogation_Garden from the player's eye.
 //   Unity -batchmode -force-d3d12 -projectPath <WuzhuangCase> -executeMethod WukongGripUpdate.BatchRun
 // Output: _models/courtyard_atlas/capture/grip_v21/NNNN.jpg + grip_v21_log.txt, grip_v21_front.jpg / grip_v21_side.jpg

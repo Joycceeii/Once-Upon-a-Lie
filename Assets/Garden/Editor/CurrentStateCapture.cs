@@ -1,4 +1,4 @@
-// "What does the game look like now" capture (batch, no paid API): Interrogation_Garden in Play mode.
+﻿// "What does the game look like now" capture (batch, no paid API): Interrogation_Garden in Play mode.
 //   wide.jpg (player view, all three), close_wukong/bajie/shaseng.jpg, env_hall/gate/corridor/north.jpg, orbit/NNNN.jpg (18 s look-around)
 //   Unity -batchmode -force-d3d12 -projectPath <WuzhuangCase> -executeMethod CurrentStateCapture.BatchRun
 // Output: _models/courtyard_atlas/capture/current_state/
@@ -49,7 +49,29 @@ public static class CurrentStateCapture
         void Shot(string name, Vector3 eye, Vector3 look, float fov)
         {
             cam.fieldOfView = fov; cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(look - eye));
+            foreach (var bb in Object.FindObjectsByType<YBillboard>(FindObjectsSortMode.None)) bb.Face(cam);   // billboards face this shot's camera
             Save(cam, Path.Combine(Out, name + ".jpg"));
+        }
+        // per-decoration shots (card or 3D model), from the player side and ~55 deg to the side
+        string[] items = { "water_vat", "table_set", "bonsai_blue", "bonsai_celadon", "bonsai_pair_low", "bonsai_pair_top" };
+        if (step >= 11 && step < 11 + items.Length * 2)
+        {
+            int k = (step - 11) / 2; bool side = (step - 11) % 2 == 1; string key = items[k];
+            Transform it = null;
+            foreach (var tr in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                if (tr.name == "deco " + key || tr.name == "deco3d " + key) it = tr;
+            if (it)
+            {
+                var b = new Bounds(it.position, Vector3.zero);
+                foreach (var rr in it.GetComponentsInChildren<Renderer>()) b.Encapsulate(rr.bounds);
+                Vector3 baseP = new Vector3(it.position.x, 0, it.position.z);
+                Vector3 toP = Vector3.ProjectOnPlane(p0 - baseP, Vector3.up).normalized;
+                Vector3 dir = side ? Quaternion.Euler(0, 55, 0) * toP : toP;
+                float dist = Mathf.Max(1.8f, Mathf.Max(b.size.x, b.size.y, b.size.z) * 2.3f);
+                Shot($"decor_{key}_{(side ? "side" : "front")}", baseP + dir * dist + Vector3.up * (b.size.y * 0.5f + 0.6f), baseP + Vector3.up * b.size.y * 0.45f, 40f);
+            }
+            if (step == 10 + items.Length * 2 && System.Environment.GetEnvironmentVariable("CSC_SHOTS_ONLY") == "1") { done = true; SessionState.SetBool(Key + ".done", true); EditorApplication.ExitPlaymode(); return; }
+            step++; return;
         }
         switch (step)
         {
@@ -66,6 +88,18 @@ public static class CurrentStateCapture
             case 6: Shot("env_corridor", new Vector3(1.5f, 1.6f, 0.5f), new Vector3(7.25f, 2.0f, 0.5f), 60f); break;
             case 7: Shot("env_north", new Vector3(0.5f, 1.6f, 3.0f), new Vector3(0.5f, 1.6f, 9.0f), 60f); break;
             case 8: Shot("trees", p0, mid + Vector3.up * 2.6f, 64f); break;   // player position, head tilted up: both tree crowns, the hall and the three suspects
+            case 9: case 10:
+            {
+                // the south hall lantern (card or 3D model), from the side (~60 deg off the player axis) and from the player side
+                Transform lt = null;
+                foreach (var tr in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                    if ((tr.name == "deco stone_lantern_a" || tr.name == "deco3d stone_lantern_a")) lt = tr;
+                Vector3 baseP = lt ? new Vector3(lt.position.x, 0, lt.position.z) : new Vector3(-7.3f, 0, -5.3f);
+                Vector3 toP = Vector3.ProjectOnPlane(p0 - baseP, Vector3.up).normalized;
+                Vector3 dir = step == 9 ? Quaternion.Euler(0, 65, 0) * toP : toP;
+                Shot(step == 9 ? "decor_lantern_side" : "decor_lantern_front", baseP + dir * 3.2f + Vector3.up * 1.35f, baseP + Vector3.up * 0.8f, 40f);
+                break;
+            }
             default:
             {
                 // look-around from the player position: one slow full turn

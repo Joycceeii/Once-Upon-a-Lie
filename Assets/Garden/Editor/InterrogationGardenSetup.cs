@@ -54,7 +54,8 @@ public static class InterrogationGardenSetup
                 var m = GameObject.Find(obj);
                 if (!m) throw new System.Exception("missing " + obj);
                 var c = m.AddComponent<InterrogationCharacter>();
-                c.characterName = name; c.promptFileName = prompt; c.preambleFileName = "wuzhuang_preamble.txt";
+                c.characterName = name; c.promptFileName = prompt; c.preambleFileName = "wuzhuang_preamble.txt"; c.contractFileName = "wuzhuang_output_contract.txt";
+                c.alwaysTrueLines = new[] { "A disciple answers for deeds, not for his tongue. Ask about that night.", "Nothing like that happened that night." };   // never a lie (the model sometimes marks them so)
                 c.voice = voice; c.voicePitch = pitch;
                 EditorUtility.SetDirty(c);
                 return c;
@@ -65,6 +66,11 @@ public static class InterrogationGardenSetup
             manager.client = client; manager.microphone = mic; manager.playerHead = cam.transform;
             manager.characters = new[] { wukong, bajie, shaseng };
             var bridge = go.AddComponent<GardenInterrogationBridge>(); bridge.characters = manager.characters;
+            go.AddComponent<AccusationCase>().caseFile = "wuzhuang_case.json";   // three-step accusation + endings of the garden case
+            go.AddComponent<CaseFilePanel>();                                    // opening case file (story + the three rules), then the rules note
+            go.AddComponent<InterrogationSidebar>();                             // left sidebar: rules + interrogation notes + end-questioning button
+            go.AddComponent<DesktopMode>();                                      // flat screen without a headset: mouse look, centre dot
+            EvidenceSetup.AddToOpenScene(log);                                   // evidence: stone bench (right), ground spot (left), EvidenceManager
             EditorUtility.SetDirty(manager);
 
             int mm = MiniMaxVoiceDesigner.ApplyToOpenScene();   // saved MiniMax voice ids (if the voices were designed)

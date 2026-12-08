@@ -1,0 +1,12 @@
+# Reply check for Wukong (InterrogationCharacter reads <prompt file>_check.txt when it exists).
+# A sentence about himself (a "self" word) that names one of his true deeds (a "deed" word) without any
+# "negation" word admits the deed, which his rule forbids: the reply is generated again once, then replaced
+# by the rule line. Sentences with an "allow" word are his scripted false lines and are never flagged.
+# Words are matched as substrings in Chinese and as whole words (or phrases) in English, ignoring case.
+self: 老孙 俺 我 i me my mine myself old monkey we us our
+negation: 没 不 未 无 别 非 no not never nothing none n't nobody
+deed: 打下 打了 打落 敲 推倒 拔 金击子 吃 出去 出门 出过 偷了 偷走 摘 knocked knock felled fell pushed uprooted tore took striker ate eaten went out stole picked 回来 兜 果 carried brought returned fruit fruits 见过 看见 离开 saw seen left
+allow: 主意 睡 idea asleep sleep
+# lied: the lie mark is taken from the rule, not from the model: a reply is a lie exactly when one of its sentences
+# mentions him (a "self" word); sentences only about others or about an object are true. Fixed lines never lie.
+lied: self

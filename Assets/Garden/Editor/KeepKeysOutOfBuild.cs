@@ -1,4 +1,4 @@
-// Keeps the MiniMax key file out of player builds: StreamingAssets is copied verbatim into a build, so the key file is moved
+﻿// Keeps the MiniMax key file out of player builds: StreamingAssets is copied verbatim into a build, so the key file is moved
 // aside before the build and put back afterwards (also after a failed build, via the editor update hook).
 using System.IO;
 using UnityEditor;
@@ -8,7 +8,7 @@ using UnityEngine;
 
 public class KeepKeysOutOfBuild : IPreprocessBuildWithReport, IPostprocessBuildWithReport
 {
-    static readonly string[] Keys = { "minimax_key.txt" };
+    static readonly string[] Keys = { "minimax_key.txt", "gemini_key.txt" };
     static string Dir => Path.Combine(Application.streamingAssetsPath, "WhoseStory");
     static string Aside => Path.GetFullPath(Path.Combine(Application.dataPath, "../Temp/keys_out_of_build"));
     public int callbackOrder => 0;

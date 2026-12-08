@@ -1,4 +1,4 @@
-// Tell capture (batch): Unity -batchmode -projectPath <WuzhuangCase> -executeMethod TellCapture.BatchRun
+﻿// Tell capture (batch): Unity -batchmode -projectPath <WuzhuangCase> -executeMethod TellCapture.BatchRun
 // CharacterTest, 30 fps: an unrelated question (tail keeps its idle sway), then "你昨晚是不是去了后园？" (tail shoots up, holds,
 // settles). Frames -> _models/rigged/tell_frames, timeline + per-frame tail data -> tell_log.txt
 using System.IO;

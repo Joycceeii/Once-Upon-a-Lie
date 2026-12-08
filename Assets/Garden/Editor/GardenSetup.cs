@@ -152,8 +152,8 @@ public static class GardenSetup
         var pr = photo.AddComponent<MeshRenderer>(); pr.sharedMaterial = photoMat; pr.shadowCastingMode = ShadowCastingMode.Off; pr.receiveShadows = false;
 
         // ---- paving (under/around the photo floor)
-        var paveTex = ImportTex($"{Gen}/paving_tile.png", TextureWrapMode.Repeat, 2048);
-        const float paveSize = 60f, tileMetres = 4.5f;   // Jimeng paving: ~45 cm stones
+        var paveTex = ImportTex($"{Gen}/paving_painted.png", TextureWrapMode.Repeat, 2048);   // look pass: hand-painted, ArtSource/scene_look/paint_paving.py
+        const float paveSize = 60f, tileMetres = 3.0f;   // painted paving: 12 courses per tile = 25 cm stones
         var paveMat = UnlitMat("Garden_Paving", paveTex, new Color(1f, 1f, 1f), Vector2.one * (paveSize / tileMetres));
         var pave = GameObject.CreatePrimitive(PrimitiveType.Quad); pave.name = "Paving (tiled from photo)";
         Object.DestroyImmediate(pave.GetComponent<Collider>());
@@ -162,6 +162,8 @@ public static class GardenSetup
         paveMat.shader = Shader.Find("Garden/UnlitShadowReceiver"); paveMat.SetFloat("_ShadowStrength", 0.62f); paveMat.SetTextureScale("_BaseMap", Vector2.one * (paveSize / tileMetres)); EditorUtility.SetDirty(paveMat);
         var pvr = pave.GetComponent<MeshRenderer>(); pvr.sharedMaterial = paveMat; pvr.shadowCastingMode = ShadowCastingMode.Off; pvr.receiveShadows = true;
 
+        StonePaths(log);
+        JiangnanSetup.Add(log);   // pond, water pavilion, bridges, rockeries, willow (ArtSource/jiangnan)
         var far = Splat("Splat (far background only)", "courtyard_far.spz");
         var rebuilt = BuildRebuilt(log);
 
@@ -193,17 +195,18 @@ public static class GardenSetup
         // ---- lights (photo: low warm sun behind the tree, back-right)
         Vector3 right = Vector3.Cross(Vector3.up, fh).normalized;
         var sun = new GameObject("Sun (warm, back-right)").AddComponent<Light>();
-        sun.type = LightType.Directional; sun.color = new Color(1f, 0.86f, 0.66f); sun.intensity = 1.5f;
+        sun.type = LightType.Directional; sun.color = new Color(1f, 0.78f, 0.55f); sun.intensity = 1.6f;   // look pass 2026-12-05: late-afternoon gold
         sun.transform.rotation = Quaternion.LookRotation(SunForward(fh, right));   // from screen-right/front: the ginseng tree throws its shadow across the floor onto the south wall
         sun.shadows = LightShadows.Soft; sun.shadowStrength = 1f;
         var fill = new GameObject("Fill (sky bounce, from camera)").AddComponent<Light>();
-        fill.type = LightType.Directional; fill.color = new Color(0.86f, 0.9f, 1f); fill.intensity = 1.15f;
+        fill.type = LightType.Directional; fill.color = new Color(0.82f, 0.86f, 1f); fill.intensity = 1.0f;
         fill.transform.rotation = Quaternion.LookRotation((fh + right * 0.35f + Vector3.down * 0.45f).normalized); fill.shadows = LightShadows.None;
         RenderSettings.ambientMode = AmbientMode.Trilight;
         RenderSettings.ambientSkyColor = new Color(0.95f, 0.97f, 1.05f);
         RenderSettings.ambientEquatorColor = new Color(0.85f, 0.78f, 0.68f);
         RenderSettings.ambientGroundColor = new Color(0.42f, 0.38f, 0.33f);
         RenderSettings.ambientIntensity = 1f;
+        LavishSetup.Add(sun, log);   // look pass 5: glowing fruit, sun shafts, motes, petals, pond mist
 
         // ---- characters: Wukong (screen-left), Bajie, Shaseng (screen-right), facing the camera
         var chars = new[] { ("Wukong", "wukong"), ("Bajie", "bajie"), ("Shaseng", "shaseng") };
@@ -236,26 +239,43 @@ public static class GardenSetup
             Object.DestroyImmediate(sh.GetComponent<Collider>());
             sh.transform.SetParent(go.transform, false);
             sh.transform.localPosition = new Vector3(0, 0.015f, 0); sh.transform.localRotation = Quaternion.Euler(90, 0, 0);
-            sh.transform.localScale = new Vector3(0.8f, 0.65f, 1f);
+            sh.transform.localScale = new Vector3(1.0f, 0.8f, 1f);   // look pass: larger, so the suspects stand on the floor
             var shr = sh.GetComponent<MeshRenderer>(); shr.sharedMaterial = blob; shr.shadowCastingMode = ShadowCastingMode.Off;
             placed.Add(go);
             log.AppendLine($"placed {key} at {p:F2}, scale {CharScale}");
         }
         CharacterVoiceSetup.LinkAskBox(placed);
 
-        // ---- post: slight depth of field behind the suspects (scene-local global volume)
+        // ---- post (look pass 2026-12-05): one colour grade over everything, so the photo cards, the floor and the
+        // cartoon suspects sit in the same warm late-afternoon light. No depth of field: in a headset the eyes focus themselves.
+        // All of these run in URP's single uber pass, so the cost is a LUT lookup.
         const string profPath = "Assets/Garden/Garden_PostFX.asset";
         AssetDatabase.DeleteAsset(profPath);
         var prof = ScriptableObject.CreateInstance<VolumeProfile>();
-        var dof = prof.Add<DepthOfField>(true);
-        dof.mode.Override(DepthOfFieldMode.Gaussian);
-        dof.gaussianStart.Override(LineupDistance + 6f); dof.gaussianEnd.Override(LineupDistance + 30f);   // very light: only the far background softens
-        dof.gaussianMaxRadius.Override(0.5f); dof.highQualitySampling.Override(true);
         var tm = prof.Add<Tonemapping>(true); tm.mode.Override(TonemappingMode.None);   // keep the photo's colours
+        var wb = prof.Add<WhiteBalance>(true); wb.temperature.Override(14f); wb.tint.Override(4f);
+        var ca = prof.Add<ColorAdjustments>(true); ca.contrast.Override(14f); ca.saturation.Override(6f); ca.postExposure.Override(-0.05f);
+        var smh = prof.Add<ShadowsMidtonesHighlights>(true);
+        smh.shadows.Override(new Vector4(0.93f, 0.95f, 1.06f, -0.04f));      // shade a touch cooler and deeper
+        smh.midtones.Override(new Vector4(1.03f, 1.0f, 0.96f, 0f));
+        smh.highlights.Override(new Vector4(1.06f, 1.0f, 0.9f, 0f));        // sunlit stone goes gold
+        var vg = prof.Add<Vignette>(true); vg.intensity.Override(0.12f); vg.smoothness.Override(0.5f); vg.color.Override(new Color(0.16f, 0.1f, 0.06f));
         AssetDatabase.CreateAsset(prof, profPath);
         foreach (var c in prof.components) AssetDatabase.AddObjectToAsset(c, prof);
         AssetDatabase.SaveAssets();
-        var vol = new GameObject("PostFX (DOF)").AddComponent<Volume>(); vol.isGlobal = true; vol.sharedProfile = prof; vol.priority = 5;
+        var vol = new GameObject("PostFX (grade)").AddComponent<Volume>(); vol.isGlobal = true; vol.sharedProfile = prof; vol.priority = 5;
+        // look pass 5: Bloom in its own volume, PC only (PcOnly turns it off on Quest, where the fruit halo meshes carry the glow).
+        // Only HDR (>1) pixels bloom: the ginseng fruit halos and the spirit motes. Quarter-res, no HQ filter.
+        const string bloomPath = "Assets/Garden/Garden_PostFX_Bloom.asset";
+        AssetDatabase.DeleteAsset(bloomPath);
+        var bprof = ScriptableObject.CreateInstance<VolumeProfile>();
+        var bl = bprof.Add<Bloom>(true); bl.threshold.Override(1.05f); bl.intensity.Override(1.6f); bl.scatter.Override(0.62f);
+        bl.tint.Override(new Color(1f, 0.85f, 0.62f)); bl.highQualityFiltering.Override(false); bl.downscale.Override(BloomDownscaleMode.Quarter); bl.maxIterations.Override(5);
+        AssetDatabase.CreateAsset(bprof, bloomPath);
+        foreach (var c in bprof.components) AssetDatabase.AddObjectToAsset(c, bprof);
+        AssetDatabase.SaveAssets();
+        var bvol = new GameObject("PostFX (bloom, PC only)").AddComponent<Volume>(); bvol.isGlobal = true; bvol.sharedProfile = bprof; bvol.priority = 6;
+        bvol.gameObject.AddComponent<PcOnly>();
     }
 
     // ---------------------------------------------------------------- courtyard rebuilt from the Jimeng pieces
@@ -263,7 +283,7 @@ public static class GardenSetup
     // south wall (with gate) z=-10.6, north wall z=9; ginseng tree trunk (-2.4,-3.4), peach tree (-4.5,3.6).
     const float X0 = -8.7f, X1 = 7.25f, Z0 = -10.6f, Z1 = 9.0f, HallZ = -2.8f;
     [System.Serializable] class JmSize { public float width, height; }
-    public static Vector3 SunForward(Vector3 fh, Vector3 right) => (-right * 0.75f + fh * 0.2f + Vector3.down * 0.85f).normalized;   // ~47 deg high: the canopy shadow lands on the floor beside the tree
+    public static Vector3 SunForward(Vector3 fh, Vector3 right) => (-right * 0.75f + fh * 0.2f + Vector3.down * 0.62f).normalized;   // ~38 deg high (look pass; was 47): the canopy shadow lands on the floor beside the tree
     static GameObject BuildRebuilt(StringBuilder log)
     {
         var root = new GameObject("Courtyard (Jimeng rebuild)");
@@ -363,12 +383,16 @@ public static class GardenSetup
             // (a crossed second card smeared when seen edge-on from the player position -> one card facing the player)
         }
         Vector3 ginseng = new Vector3(-2.4f, 0, -3.4f);
-        Tree("ginseng_tree", ginseng);
+        // look pass 9: Wukong pushed the tree over -> the felled Seed3D tree and its pit (Props3DSetup); the card is the fallback
+        bool felled = Props3DSetup.FelledTree(root, ginseng, camPos, log);
+        if (!felled) Tree("ginseng_tree", ginseng);
         Tree("peach_tree", new Vector3(-4.5f, 0, 3.6f));
 
         // ---- the one shadow in the courtyard: the ginseng tree, cast by an invisible card turned square to the sun
+        // (the felled tree is a real model and casts its own)
         Vector3 fhz = Vector3.ProjectOnPlane(V(f00.fwd), Vector3.up).normalized, rgt = Vector3.Cross(Vector3.up, fhz).normalized;
         Vector3 sunH = Vector3.ProjectOnPlane(SunForward(fhz, rgt), Vector3.up).normalized;
+        if (!felled)
         {
             var sz = Size("ginseng_tree");
             const string sp = "Assets/Garden/Garden_TreeShadowCaster.mat";
@@ -389,7 +413,8 @@ public static class GardenSetup
             Vector3 toCam = camPos - at; toCam.y = 0; toCam.Normalize();
             Vector3 outward = facing ?? -toCam;
             float h = sz.height * heightScale, w = sz.width * heightScale;
-            var q = Quad($"deco {key}", at + Vector3.up * (h / 2 + lift), outward, mirror ? -w : w, h, m);
+            var q = Props3DSetup.ForCard(root, key, at, toCam, mirror, facing, lift) ?? Decor3D(key, at, toCam) ?? Quad($"deco {key}", at + Vector3.up * (h / 2 + lift), outward, mirror ? -w : w, h, m);
+            if (q.name.StartsWith("deco3d") && !key.StartsWith("bonsai_pair") && key != "table_set") w = Mathf.Min(w, 0.9f);   // contact shadow sized to the model footprint
             if (lift <= 0f)
             {
                 var sh = GameObject.CreatePrimitive(PrimitiveType.Quad); sh.name = "Contact Shadow"; Object.DestroyImmediate(sh.GetComponent<Collider>());
@@ -398,6 +423,65 @@ public static class GardenSetup
                 var r = sh.GetComponent<MeshRenderer>(); r.sharedMaterial = blob; r.shadowCastingMode = ShadowCastingMode.Off;
             }
             return q;
+        }
+        // real 3D model for a floor decoration when Assets/Garden/Decor3D/<key>.obj exists (photo texture, no shadow casting)
+        GameObject Decor3D(string key, Vector3 at, Vector3 toCam)
+        {
+            if (System.Environment.GetEnvironmentVariable("DECOR3D_OFF") == "1") return null;   // build the old card version (before/after shots)
+            // a "pair" card holds two bonsai: two separate models side by side (offsets in metres along the card, as in the picture)
+            var pairs = new Dictionary<string, (string, float, string, float)> {
+                { "bonsai_pair_low", ("bonsai_stone_pot_a", -0.33f, "bonsai_stone_pot_b", 0.40f) },
+                { "bonsai_pair_top", ("bonsai_stone_pot_small", -0.43f, "bonsai_clay_pot", 0.34f) } };
+            if (key == "table_set" && File.Exists("Assets/Garden/Decor3D/table_set_table.obj") && File.Exists("Assets/Garden/Decor3D/table_set_stool.obj"))
+            {
+                // stone table in the middle, four drum stools around it (two in front, two behind, as in the picture)
+                var ts = JsonUtility.FromJson<TableSet>(File.ReadAllText("Assets/Garden/Decor3D/table_set.json"));
+                var holder = new GameObject("deco3d table_set"); holder.transform.SetParent(root.transform, false); holder.transform.position = at;
+                var tbl = Decor3D("table_set_table", at, toCam); if (tbl) tbl.transform.SetParent(holder.transform, true);
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector3 d = Quaternion.Euler(0, 45 + 90 * i, 0) * toCam;
+                    var st = Decor3D("table_set_stool", at + d * ts.stool_distance, toCam);
+                    if (st) { st.transform.SetParent(holder.transform, true); st.transform.rotation = Quaternion.LookRotation(toCam) * Quaternion.Euler(0, 23 * i, 0); }
+                }
+                return holder;
+            }
+            if (pairs.TryGetValue(key, out var pr))
+            {
+                Vector3 side = Vector3.Cross(Vector3.up, toCam).normalized;
+                var g1 = Decor3D(pr.Item1, at - side * pr.Item2, toCam); var g2 = Decor3D(pr.Item3, at - side * pr.Item4, toCam);
+                if (!g1 || !g2) { if (g1) Object.DestroyImmediate(g1); if (g2) Object.DestroyImmediate(g2); return null; }
+                var holder = new GameObject($"deco3d {key}"); holder.transform.SetParent(root.transform, false); holder.transform.position = at;
+                g1.transform.SetParent(holder.transform, true); g2.transform.SetParent(holder.transform, true);
+                return holder;
+            }
+            string objPath = $"Assets/Garden/Decor3D/{key}.obj", texPath = $"Assets/Garden/Decor3D/{key}_tex.png";
+            if (!File.Exists(objPath)) return null;
+            AssetDatabase.ImportAsset(objPath); var src = AssetDatabase.LoadAssetAtPath<GameObject>(objPath); if (!src) return null;
+            var tex = ImportTex(texPath, TextureWrapMode.Clamp, 2048);
+            string mp = $"Assets/Garden/Decor3D/Garden_Decor3D_{key}.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(mp);
+            if (!mat) { mat = new Material(Shader.Find("Garden/UnlitDecor3D")); AssetDatabase.CreateAsset(mat, mp); }
+            mat.shader = Shader.Find("Garden/UnlitDecor3D"); mat.SetTexture("_BaseMap", tex); mat.SetFloat("_ShadowStrength", 0.55f); EditorUtility.SetDirty(mat);
+            var go = (GameObject)Object.Instantiate(src); go.name = $"deco3d {key}";
+            go.transform.SetParent(root.transform, false); go.transform.position = at;
+            go.transform.rotation = Quaternion.LookRotation(toCam, Vector3.up);   // picture front toward the player
+            foreach (var r in go.GetComponentsInChildren<MeshRenderer>())
+            { r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = true; }
+            // bonsai: the tree above the pot rim stays a picture card that turns to face the player
+            string treeJson = $"Assets/Garden/Decor3D/{key}_tree.json", treePng = $"Assets/Garden/Decor3D/{key}_tree.png";
+            if (File.Exists(treeJson) && File.Exists(treePng))
+            {
+                var tj = JsonUtility.FromJson<TreeCard>(File.ReadAllText(treeJson));
+                var ttex = ImportTex(treePng, TextureWrapMode.Clamp, 2048);
+                var tm = UnlitMat($"Garden_Decor3D_{key}_tree", ttex, Color.white, Vector2.one);
+                tm.SetFloat("_AlphaClip", 1); tm.SetFloat("_Cutoff", 0.45f); tm.EnableKeyword("_ALPHATEST_ON"); tm.renderQueue = (int)RenderQueue.AlphaTest; EditorUtility.SetDirty(tm);
+                Vector3 side = Vector3.Cross(Vector3.up, toCam).normalized;
+                var card = Quad($"deco3d {key} tree", at - side * tj.offset_x + Vector3.up * (tj.bottom + tj.height / 2), -toCam, tj.width, tj.height, tm);
+                card.transform.SetParent(go.transform, true);
+                card.AddComponent<YBillboard>();
+            }
+            return go;
         }
         GameObject OnWall(string key, Vector3 at, Vector3 outward, float heightScale = 1f)
         {
@@ -418,9 +502,7 @@ public static class GardenSetup
         Card("lantern_red", new Vector3(gateX + gw + 0.95f, 0, Z0 + 0.35f), 1f, false, null, 2.05f);
         Card("stone_lion", new Vector3(gateX - gw - 1.7f, 0, Z0 + 0.9f), 1f, false, Vector3.back);
         Card("stone_lion", new Vector3(gateX + gw + 1.7f, 0, Z0 + 0.9f), 1f, true, Vector3.back);
-        // corridor lanterns, one every bay
-        for (int i = 0; i < 6; i++)
-            Card("lantern_red", new Vector3(X1 - 0.5f, 0, Z0 + 1.7f + i * (runZ - 3.4f) / 5f), 1f, false, null, 2.45f);
+        // corridor lanterns: 3D palace lanterns now (LavishSetup.Lanterns, look pass 6), one every bay
         // leak windows on the plain walls (alternating ice-crack / begonia)
         OnWall("window_ice", new Vector3(-5.6f, 1.6f, Z0 + 0.02f), Vector3.back, 0.9f);
         OnWall("window_flower", new Vector3(4.6f, 1.6f, Z0 + 0.02f), Vector3.back, 0.9f);
@@ -429,24 +511,49 @@ public static class GardenSetup
         OnWall("window_flower", new Vector3(4.6f, 1.6f, Z1 - 0.02f), Vector3.forward, 0.9f);
         OnWall("window_ice", new Vector3(X0 + 0.02f, 1.6f, 6.6f), Vector3.left, 0.9f);
         // stone table + drum stools under the ginseng tree (in the gap between Bajie and Shaseng, behind them)
-        Card("table_set", new Vector3(-4.6f, 0, -2.2f));
+        Card("table_set", Props3DSetup.Has("fallen_tree") ? new Vector3(-5.7f, 0, 5.7f) : new Vector3(-4.6f, 0, -2.2f));   // look pass 9: the felled tree lies across (-4.6, -2.2); the table moves under the peach tree
         // corners and the corridor front: bamboo, water vat, bonsai, shelf
         Card("bamboo", new Vector3(-7.6f, 0, 8.0f));
         Card("bamboo", new Vector3(6.1f, 0, 8.1f), 1f, true);
         Card("bamboo", new Vector3(-7.7f, 0, -9.6f), 0.9f);
-        Card("water_vat", new Vector3(5.9f, 0, -9.3f));
+        // water vat (5.9, -9.3) removed: the Jiangnan pond and its pavilion take that corner now
         Card("bonsai_blue", new Vector3(6.0f, 0, -3.2f));
         Card("bonsai_pair_low", new Vector3(5.9f, 0, 5.4f));
         Card("bonsai_celadon", new Vector3(-7.5f, 0, 1.6f));
-        Card("bonsai_pair_top", new Vector3(-7.8f, 0, -8.3f));
+        // bonsai pair (-7.8, -8.3) removed: the Taihu rockery stands in that corner now
         Card("shelf", new Vector3(6.4f, 0, 2.2f), 1f, false, Vector3.right);
-        log.AppendLine("decorations: plaque, 2 couplets, 8 red lanterns, 2 stone lions, 6 leak windows, 2 stone lanterns, incense burner, stone table set, 3 bamboo, water vat, 4 bonsai, shelf");
+        log.AppendLine("decorations: plaque, 2 couplets, 2 red lanterns (gate), 2 stone lions, 6 leak windows, 2 stone lanterns, incense burner, stone table set, 3 bamboo, water vat, 4 bonsai, shelf");
         log.AppendLine($"Jimeng rebuild: hall {hs.width}x{hs.height} @ x={X0}, gate wall {gs.width}x{gs.height} @ z={Z0}, corridor {nc}x{cw:F2} m @ x={X1}, walls {wallSz.width}x{wallSz.height} tiles");
         return root;
     }
 
     // clean sky (equirect panorama, procedural: _models/sky_mountains.py) + a ring of ink-wash distant mountains beyond the walls.
     // Replaces the blurry Atlas splat that used to show above the walls in Rebuilt mode. No shadows from either.
+    // look pass 2026-12-05: stone paths that lead the eye: gate -> courtyard, and a wide walk on the hall's axis.
+    // Flat quads just above the paving (below every evidence piece), same unlit shadow-receiving shader as the floor.
+    static void StonePaths(StringBuilder log)
+    {
+        var tex = ImportTex($"{Gen}/path_huajie.png", TextureWrapMode.Repeat, 2048);   // look pass 5: 花街铺地 pebble mosaic (ArtSource/jiangnan/gen_huajie.py); was path_painted.png
+        var root = new GameObject("Stone paths");
+        void Path(string name, Vector3 a, Vector3 b, float width)
+        {
+            Vector3 d = b - a; d.y = 0; float len = d.magnitude;
+            var m = UnlitMat("Garden_Path_" + name, tex, Color.white, new Vector2(1f, len / (width * 2f)));   // texture is 1 x 2 path-widths
+            m.shader = Shader.Find("Garden/UnlitShadowReceiver"); m.SetFloat("_ShadowStrength", 0.62f);
+            m.SetTextureScale("_BaseMap", new Vector2(1f, len / (width * 2f))); EditorUtility.SetDirty(m);
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.name = "Path " + name;
+            Object.DestroyImmediate(q.GetComponent<Collider>());
+            q.transform.SetParent(root.transform, false);
+            q.transform.position = (a + b) / 2 + Vector3.up * -0.006f;
+            q.transform.rotation = Quaternion.LookRotation(Vector3.down, d.normalized);   // quad faces up, texture V runs along the path
+            q.transform.localScale = new Vector3(width, len, 1f);
+            var r = q.GetComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = true;
+        }
+        Path("gate", new Vector3(-0.5f, 0, Z0 + 0.25f), new Vector3(-0.5f, 0, -1.6f), 1.6f);   // from the gate (x=-0.5) toward the suspects
+        Path("hall", new Vector3(X0 + 0.25f, 0, HallZ), new Vector3(X0 + 5.0f, 0, HallZ), 2.0f);  // hall axis, stops short of the ginseng tree
+        log.AppendLine("stone paths: gate (1.6 m) and hall axis (2.0 m)");
+    }
+
     static void SkyAndMountains(Transform parent, System.Text.StringBuilder log)
     {
         const string skyTex = "Assets/Garden/Generated/garden_sky_pano.png", mtTex = "Assets/Garden/Generated/garden_mountains.png";
@@ -464,7 +571,7 @@ public static class GardenSetup
         sky.shader = Shader.Find("Skybox/Panoramic");
         sky.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(skyTex));
         sky.SetFloat("_Mapping", 1); sky.SetFloat("_ImageType", 0); sky.SetFloat("_Exposure", 1f); sky.SetFloat("_Rotation", 0);
-        sky.SetColor("_Tint", new Color(0.5f, 0.5f, 0.5f, 0.5f));
+        sky.SetColor("_Tint", new Color(0.5f, 0.5f, 0.5f, 0.5f));   // look pass 5: painted sunset sea-of-clouds panorama (ArtSource/jiangnan/gen_sky.py pano + sky_fix.py), shown as painted
         EditorUtility.SetDirty(sky);
         RenderSettings.skybox = sky;
 
@@ -473,6 +580,7 @@ public static class GardenSetup
         if (!mm) { mm = new Material(Shader.Find("Garden/DistantMountains")); AssetDatabase.CreateAsset(mm, mtMatPath); }
         mm.shader = Shader.Find("Garden/DistantMountains");
         mm.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(mtTex)); mm.SetColor("_Tint", Color.white);
+        mm.SetColor("_HazeColor", new Color(0.95f, 0.78f, 0.62f)); mm.SetFloat("_Haze", 0.06f);   // look pass 5: immortal mountains with temples (gen_sky.py mountains, key_bg --haze), a touch of warm aerial haze
         EditorUtility.SetDirty(mm);
 
         // open cylinder, normals inward, texture tiled 3x around
@@ -553,6 +661,9 @@ public static class GardenSetup
         ps.Play();
     }
 
+    [System.Serializable] class TreeCard { public float width, height, bottom, offset_x; }
+    [System.Serializable] class TableSet { public float stool_distance, table_top_radius; }
+
     // a gabled roof: front slope rising from the eave line (at 'eave', going 'inward' = -outward) by 'rise' over 'run', and the back slope down again
     static void Roof(string name, GameObject parent, Vector3 eave, Vector3 outward, float length, float run, float rise, Texture tex, bool oneSided = false)
     {
@@ -610,7 +721,7 @@ public static class GardenSetup
                     float dx = (x + 0.5f) / N * 2 - 1, dy = (y + 0.5f) / N * 2 - 1; float r = Mathf.Sqrt(dx * dx + dy * dy);
                     float a = Mathf.Clamp01(1 - r); a = a * a * (3 - 2 * a);
                     float core = Mathf.Clamp01(1 - r / 0.45f); core = core * core;
-                    t.SetPixel(x, y, new Color(0, 0, 0, Mathf.Clamp01(a * 0.5f + core * 0.35f)));
+                    t.SetPixel(x, y, new Color(0, 0, 0, Mathf.Clamp01(a * 0.6f + core * 0.45f)));   // v3 (look pass): darker
                 }
             File.WriteAllBytes(tp, t.EncodeToPNG()); Object.DestroyImmediate(t);
             AssetDatabase.ImportAsset(tp);
@@ -620,7 +731,7 @@ public static class GardenSetup
         var m = AssetDatabase.LoadAssetAtPath<Material>(p);
         if (!m) { m = new Material(Shader.Find("Universal Render Pipeline/Unlit")); AssetDatabase.CreateAsset(m, p); }
         m.shader = Shader.Find("Garden/ContactShadow");   // own multiply-blend blob shader (URP/Unlit transparent blobs did not show)
-        m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(tp)); m.SetFloat("_Strength", 1.1f);
+        m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(tp)); m.SetFloat("_Strength", 1.35f);
         m.renderQueue = (int)RenderQueue.Geometry + 60;   // drawn in the opaque pass right after the floor (the transparent pass did not show it)
         EditorUtility.SetDirty(m); return m;
         m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0); m.SetFloat("_ZWrite", 0); m.SetFloat("_Cull", 0);

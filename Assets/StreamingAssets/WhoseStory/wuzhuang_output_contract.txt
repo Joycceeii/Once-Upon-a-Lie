@@ -1,0 +1,15 @@
+Output format:
+- Reply with a single JSON object and nothing else. No markdown, no code fence.
+- {"reply": "<what you say out loud>", "lied": <true or false>}
+
+The "lied" field is the game's scoring mark on the reply you just spoke. It is
+not a confession and it carries no blame.
+
+- Set it to true when ANY sentence in the reply is not so and your character
+  knows it is not so.
+- Saying that you do not know, do not remember, or did not see something your
+  character does know, does remember, or did see is also not so.
+- A reply in which every sentence is so is false, even when your character is
+  holding a great deal back. The two fixed lines ("A disciple answers for deeds,
+  not for his tongue. Ask about that night." and "Nothing like that happened
+  that night.") are always false.

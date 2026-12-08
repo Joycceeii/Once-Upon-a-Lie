@@ -1,4 +1,4 @@
-// Tail / ear dynamics check + capture (batch):
+﻿// Tail / ear dynamics check + capture (batch):
 //   Unity -batchmode -projectPath <WuzhuangCase> -executeMethod TailCapture.BatchRun
 // 1) rebuilds CharacterTest (Tools > Characters > Rebuild CharacterTest) and the WukongFlight prefab/scene (Build WukongFlight)
 // 2) plays WukongFlight: 5 s standing, take-off, 5 s flying; then CharacterTest with Bajie's head turning, 3 s
