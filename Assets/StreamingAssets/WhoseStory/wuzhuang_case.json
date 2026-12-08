@@ -1,0 +1,77 @@
+{
+  "idleHint": "Done questioning?  <b>Tab</b> or hold <b>A</b> to end it and judge.",
+  "busyHint": "<color=#bbbbbb>Tab or hold A to judge once they finish speaking.</color>",
+  "askReason": false,
+  "suspects": [
+    {
+      "id": "Wukong",
+      "name": "Wukong"
+    },
+    {
+      "id": "Bajie",
+      "name": "Bajie"
+    },
+    {
+      "id": "Shaseng",
+      "name": "Sha Wujing"
+    }
+  ],
+  "decisiveStep": "tree",
+  "steps": [
+    {
+      "id": "eyewitness",
+      "kind": "rule",
+      "title": "Whose rule is whose?  (1 of 3)",
+      "prompt": "Who <b>never lies</b>, and tells only what he saw or heard himself?",
+      "answer": "Shaseng"
+    },
+    {
+      "id": "food",
+      "kind": "rule",
+      "title": "Whose rule is whose?  (2 of 3)",
+      "prompt": "Who <b>lies about anything to do with the fruit or food</b>, and about nothing else?",
+      "answer": "Bajie"
+    },
+    {
+      "id": "self",
+      "kind": "auto",
+      "title": "Whose rule is whose?  (3 of 3)",
+      "prompt": "So the one who <b>speaks truly of others but lies about himself</b> is:",
+      "answer": "Wukong"
+    },
+    {
+      "id": "idea",
+      "kind": "pick",
+      "title": "The theft",
+      "prompt": "Whose idea was the theft?",
+      "answer": "Bajie"
+    },
+    {
+      "id": "fruit",
+      "kind": "pickEvidence",
+      "title": "The fruit",
+      "prompt": "Who knocked the fruit down?",
+      "answer": "Wukong",
+      "support": "striker|tunic",
+      "supportPrompt": "Which piece of evidence proves it?"
+    },
+    {
+      "id": "tree",
+      "kind": "pickEvidence",
+      "title": "The tree",
+      "prompt": "Who felled the tree?",
+      "answer": "Wukong",
+      "support": "lantern",
+      "supportPrompt": "Which piece of evidence proves it?"
+    }
+  ],
+  "endings": {
+    "correct": "<size=46><color=#7ddc7d><b>Case closed.</b></color></size>\nYou saw through every tongue and laid the proof before me: Bajie's hunger, Wukong's hands. Three fruits eaten; the fourth sank into the earth, as they do. Now, Monkey, you will help me raise what you felled.",
+    "partly": "<size=46><color=#ffd27a><b>Partly right.</b></color></size>\nYou named the hand that felled my tree, yet some tongues fooled you, or your proof did not hold. Wukong will answer to me, but a judgement without its proof is half blind, traveler.",
+    "wrong": "<size=46><color=#ff8a7a><b>Wrong.</b></color></size>\nYou accuse the wrong one. While you weighed lies, the true culprit smiled. My tree lies dead, and my judgment must wait for a wiser guest.",
+    "voiceCorrect": "Well judged, traveler. Now, Monkey, you will help me raise my tree.",
+    "voicePartly": "You found the hand, but not all the proof. Half a truth is still half blind.",
+    "voiceWrong": "No, traveler. The true culprit smiles while you accuse another. My tree must wait."
+  },
+  "truth": "<b>What really happened</b>\nIn the evening the apprentices Qingfeng and Mingyue offered the Tang monk two ginseng fruits. He was frightened by their baby-like shape and refused, so the apprentices ate them; Bajie overheard from the kitchen. Bajie begged Wukong to steal some, and Wukong said, \"Fine, I'll go.\" At the second watch, before midnight, Wukong took the golden striker and knocked down four fruits. The first fell to the ground and sank into the earth; the other three he caught in his robe. The three disciples ate one each, and Bajie swallowed his whole. Near midnight the apprentices counted, found four missing, and their count was right. They scolded the disciples at their door. Bajie fell asleep snoring, and Sha Wujing dozed off by the luggage. Wukong, furious, went out alone and tore the tree from the earth, and came back before dawn brushing off his hands.\n\n<b>Their rules</b>\nSha Wujing: never lies; tells only what he saw or heard.\nBajie: lies about the fruit and food, and about nothing else.\nWukong: speaks truly of others, lies about himself. <b>The evidence:</b> the leaf in the golden striker's notch is from Wukong's strike at the second watch; the jade-green stain on Wukong's tunic is the juice of the three fruits he carried in it; the apprentices hung their lantern on the tree when they counted the fruit near midnight, so the tree that crushed it fell after the scolding; Bajie's rake had been there since the afternoon, when he raked the leaves. So the striker or the tunic proves who knocked the fruit down, and the lantern proves the tree fell after the scolding, when Bajie was asleep and Sha Wujing had never left the room."
+}

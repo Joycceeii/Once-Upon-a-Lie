@@ -1,4 +1,4 @@
-// Builds the Wukong flight setup (Tools > Characters > Build WukongFlight):
+﻿// Builds the Wukong flight setup (Tools > Characters > Build WukongFlight):
 //  - imports Animations/wukong_ride_idle.fbx + wukong_stand_idle.fbx as Humanoid clips (avatar copied from wukong_rigged), looping
 //  - Animator controller (Stand <-> Ride on bool "Flying", IK pass on), cloud puff texture/material
 //  - prefab Assets/Characters/Wukong/Flight/WukongFlight.prefab and scene Assets/Scenes/WukongFlight.unity (other open scenes untouched)

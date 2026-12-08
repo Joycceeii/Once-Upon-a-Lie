@@ -87,8 +87,15 @@ namespace WhoseStory
                 return true;
             }
 
-            return talk != null && talk.IsPressed();
+            // evidence (Wuzhuang garden): a trigger press that picked a piece up is not a question; A / X while holding one is
+            bool pressed = talk != null && talk.IsPressed() && !(TalkBlocked != null && TalkBlocked());
+            return pressed || (TalkExtra != null && TalkExtra());
         }
+
+        /// <summary>optional: true while the talk button's press belongs to something else (it does not record)</summary>
+        public static System.Func<bool> TalkBlocked;
+        /// <summary>optional: another button held as push to talk</summary>
+        public static System.Func<bool> TalkExtra;
 
         // 玩家现在看着的角色（CharacterPuppet 用它决定谁转身）。问话等回答期间不换人
         public InterrogationCharacter Focused { get; private set; }
@@ -96,6 +103,9 @@ namespace WhoseStory
         // 其它场景（如五庄观后园）用来接表演反应：问题发出时、回答说完时
         public static event System.Action<InterrogationCharacter, string> QuestionPut;
         public static event System.Action<InterrogationCharacter, string, string, bool> AnswerGiven;
+
+        /// <summary>optional (evidence): returns the text the model gets instead of the question, or null to send it as it is</summary>
+        public static System.Func<InterrogationCharacter, string, string> QuestionContext;
 
         void Update()
         {
@@ -135,7 +145,9 @@ namespace WhoseStory
 
             status = "transcribing";
             string question = null;
-            yield return client.Transcribe(wav, t => question = t);
+            string error = null;
+            yield return InterrogationCharacter.Guarded(client.Transcribe(wav, t => question = t), e => error = e);
+            if (error != null) Debug.LogWarning("[WhoseStory] transcription failed: " + error);
 
             if (string.IsNullOrWhiteSpace(question))
             {
@@ -144,9 +156,30 @@ namespace WhoseStory
                 yield break;
             }
 
-            yield return Put(question, FacedCharacter());
+            InterrogationCharacter target = FacedCharacter();
+            if (ReviewQuestion != null)
+            {
+                // the player sees what was heard and can fix it before it is sent (flat screen)
+                string final = null;
+                yield return ReviewQuestion(question, target, s => final = s);
+                if (string.IsNullOrWhiteSpace(final))
+                {
+                    status = "cancelled";
+                    waiting = false;
+                    yield break;
+                }
+                question = final;
+            }
+
+            yield return Put(question, target);
             waiting = false;
         }
+
+        /// <summary>optional: shows the recognised question so the player can correct it; calls back with the final text, or null to cancel</summary>
+        public static System.Func<string, InterrogationCharacter, System.Action<string>, IEnumerator> ReviewQuestion;
+
+        /// <summary>ask a typed question (desktop text box); same path as the developer panel's Ask button</summary>
+        public void AskText(string question, InterrogationCharacter target) { if (!waiting && target != null && !string.IsNullOrWhiteSpace(question)) StartCoroutine(AskTyped(question, target)); }
 
         IEnumerator AskTyped(string question, InterrogationCharacter target)
         {
@@ -167,9 +200,12 @@ namespace WhoseStory
             lastCharacter = target.characterName;
             status = $"asking {target.characterName}";
 
+            string toModel = question;
+            if (QuestionContext != null) { string withContext = QuestionContext(target, question); if (!string.IsNullOrEmpty(withContext)) toModel = withContext; }
+
             QuestionPut?.Invoke(target, question);
 
-            yield return target.Ask(client, question);
+            yield return target.Ask(client, toModel);
 
             lastReply = target.LastReply;
             lastLied = target.LastLied;

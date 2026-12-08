@@ -1,4 +1,4 @@
-// Walk + take-off capture (batch): Unity -batchmode -projectPath <WuzhuangCase> -executeMethod AnimCapture.BatchRun
+﻿// Walk + take-off capture (batch): Unity -batchmode -projectPath <WuzhuangCase> -executeMethod AnimCapture.BatchRun
 // Rebuilds WukongFlight (Build WukongFlight), plays it: walk on the ground, stop, take off -> _models/rigged/anim_frames/{walk,takeoff}_NNN.png
 using System.IO;
 using System.Linq;

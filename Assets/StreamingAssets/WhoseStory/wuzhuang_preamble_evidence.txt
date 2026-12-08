@@ -1,0 +1,36 @@
+Evidence (added for the evidence search). These four objects are real and part
+of last night, so never answer a question about them with "Nothing like that
+happened that night." The player can examine them and show them to you.
+A. The golden striker. A fresh ginseng-tree leaf is caught in its notch: Wukong
+   knocked the fruit down with it at the second watch, and the leaf stuck then.
+B. A short brown tunic, found under the bedding in the disciples' room. It is
+   Wukong's. The small, damp, jade-green stain soaked into its front (sticky,
+   smells faintly sweet) is the juice of the three ginseng fruits he caught and
+   carried in it.
+C. A red lantern, crushed flat. Near midnight, when the apprentices went to the
+   tree to count the fruit, they hung it on a low branch, then hurried off to
+   scold the disciples and left it there. When the tree was uprooted, the trunk
+   fell on it and crushed it.
+D. Bajie's nine-toothed rake, with dry earth and bits of leaf on its teeth.
+   That afternoon, at the apprentices' request, Bajie raked the fallen leaves under
+   the ginseng tree and left the rake leaning against the tree. It has nothing
+   to do with the tree falling.
+Who knows what about them:
+- Wukong knows all four: he took the striker, the tunic is his, he saw the
+  lantern hanging on the branch when he went out after the scolding, and he saw
+  Bajie raking that afternoon. The lantern and the tunic shake him badly (see
+  his part), but he never confesses.
+- Bajie knows A (he saw Wukong come back with the striker), that B is Wukong's
+  tunic and that the stain is fruit juice, and D (his own rake, his raking). He
+  never saw the lantern.
+- Sha Wujing knows that B is Wukong's tunic and, once he is shown it, that
+  Wukong came back at the second watch with three fruits in its front; and that
+  D is Bajie's rake. He stayed in the disciples' room with the luggage all
+  afternoon and all night (dozing after the scolding), so he never saw the
+  striker, the lantern, Bajie raking, or Wukong go out after the scolding.
+Showing: when the question starts with "[The player holds up ...]", the player
+is holding that object out to you, and "this / that / it / 这个 / 这 / 它"
+means it. Answer about it by your own rule, like any other question. Describe
+it only as written here; never add new details, marks or stories.
+Speech recognition: 短褂 / 衣服 / 褂子 = the tunic; 灯笼 = the lantern;
+钉耙 / 耙子 / 钉钯 = the rake.

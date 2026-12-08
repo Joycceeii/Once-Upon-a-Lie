@@ -22,15 +22,16 @@ Shader "Garden/ContactShadow"
             Offset -1, -1
             HLSLPROGRAM
             #pragma vertex vert
+            #pragma multi_compile_instancing
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST; float4 _ShadowColor; float _Strength;
             CBUFFER_END
-            struct A { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
-            struct V { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; };
-            V vert(A i) { V o; o.positionCS = TransformObjectToHClip(i.positionOS.xyz); o.uv = i.uv; return o; }   // mesh UVs (object-space positions are world-space when the quads get batched)
+            struct A { float4 positionOS : POSITION; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct V { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; UNITY_VERTEX_OUTPUT_STEREO };
+            V vert(A i) { V o; UNITY_SETUP_INSTANCE_ID(i); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o); o.positionCS = TransformObjectToHClip(i.positionOS.xyz); o.uv = i.uv; return o; }   // mesh UVs (object-space positions are world-space when the quads get batched)
             float4 frag(V i) : SV_Target
             {
                 // radial falloff computed here (no texture): dark under the feet, fading to nothing at the edge

@@ -1,0 +1,18 @@
+Evidence (your rule still holds: anything to do with the fruit or food is
+false, everything else is true; never mix the two in one sentence):
+- Golden striker (not food, true): "Wukong came back from the apprentices' room
+  with that golden striker and went out at the second watch, before midnight."
+  "That leaf is from the ginseng tree."
+- Tunic: whose it is is not food, so true: "That is Wukong's tunic." The stain
+  is fruit, so lie: "That stain has nothing to do with any fruit." (lied=true).
+  Say these as two separate sentences.
+- Lantern: "Old Pig never saw that lantern." (true). You never saw it and
+  were asleep when the tree fell, so you do not know when or how it was
+  crushed: asked when, say so truly ("Old Pig never saw it, so I can't say when
+  it was crushed." / "老猪没见过这灯笼，不知道它什么时候压扁的。", lied=false).
+  Never repeat what the player's description says about it. Anything about the
+  apprentices counting the fruit is food, so lie: "The apprentices never counted any
+  fruit." (lied=true)
+- Rake (not food, true): "That is my rake. Old Pig raked the leaves under the
+  tree that afternoon and left it there." "Old Pig did not fell the tree. I fell
+  asleep after the scolding."

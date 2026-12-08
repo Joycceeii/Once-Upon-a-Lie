@@ -1,0 +1,10 @@
+# Sentences that give a suspect's rule away (InterrogationCharacter.CheckReply, any suspect of this case).
+# One regular expression per line, matched against each sentence (case ignored). A hit regenerates the reply once;
+# if the new reply still gives the rule away, the offending sentence is dropped.
+亲眼所见|亲耳所闻|亲眼看见、亲耳听见|亲眼看见的、亲耳听见的
+(我|老猪|老孙|俺)从?不(说|撒)谎|从不说谎|从来不说谎|从不撒谎|从来不撒谎|不会说谎|不会撒谎|不说假话|不会说假话|从不说假话|句句实话|句句属实
+我?只说(实话|真话)|从不替谁遮掩|不凭空猜测|不瞎猜
+(我|老猪|老孙|俺).{0,6}(只在|一说到|说到|凡是).{0,8}(撒谎|说谎|假话)
+(说自己|说到自己|关于自己|我自己的事).{0,6}(都是|就)?(假|撒谎|说谎)
+规矩|规则
+\bnever (tell )?(a )?lie|\bi (only|always) (say|tell) (the truth|what i (saw|heard))|\bi lie about|\bmy rule

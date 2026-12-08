@@ -28,8 +28,9 @@ namespace WhoseStory
             Debug.Log($"[WhoseStory] transcript: {path}");
         }
 
+        /// <summary>latencySeconds: question sent -> first voice heard (or reply ready when silent); timings: per-stage ms (optional)</summary>
         public void Write(string character, string question, string reply, bool lied,
-            float latencySeconds)
+            float latencySeconds, JObject timings = null)
         {
             turn++;
 
@@ -43,6 +44,7 @@ namespace WhoseStory
                 ["lied"] = lied,
                 ["latency"] = Math.Round(latencySeconds, 3)
             };
+            if (timings != null) line["timings"] = timings;
 
             File.AppendAllText(path, line.ToString(Newtonsoft.Json.Formatting.None) + "\n");
         }

@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef2a262bd36089f4fac22b91e68d6790, type: 3}
   m_Name: OpenAiSettings
   m_EditorClassIdentifier: Assembly-CSharp::WhoseStory.OpenAiSettings
-  chatModel: gpt-4o-mini-2024-07-18
+  chatModel: gpt-5.4-mini
   transcribeModel: gpt-4o-mini-transcribe
   speechModel: gpt-4o-mini-tts
-  temperature: 0.7
+  temperature: 0.8
   maxTokens: 400
   keyFileName: openai_key.txt

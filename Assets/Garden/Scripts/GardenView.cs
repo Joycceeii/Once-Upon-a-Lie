@@ -42,7 +42,7 @@ public class GardenView : MonoBehaviour
     void Update()
     {
 #if ENABLE_INPUT_SYSTEM
-        if (Application.isPlaying && Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame)
+        if (Application.isPlaying && Keyboard.current != null && Keyboard.current.kKey.wasPressedThisFrame)
             mode = (Mode)(((int)mode + 1) % 3);
 #endif
         if (mode != applied) Apply();

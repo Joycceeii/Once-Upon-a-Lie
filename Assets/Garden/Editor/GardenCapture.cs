@@ -1,4 +1,4 @@
-// WuzhuangGarden capture (batch): Unity -batchmode -force-d3d12 -projectPath <WuzhuangCase> -executeMethod GardenCapture.BatchRun
+﻿// WuzhuangGarden capture (batch): Unity -batchmode -force-d3d12 -projectPath <WuzhuangCase> -executeMethod GardenCapture.BatchRun
 // Builds the scene (GardenSetup), enters Play mode and renders with the player camera at 30 fps:
 //   align_<mode>.jpg : exact f00 camera, no characters (compare with the original image)
 //   shot_<mode>.jpg  : player camera, 1920x1080
