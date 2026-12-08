@@ -1,0 +1,3 @@
+# Reply check for Sha Wujing (InterrogationCharacter reads <prompt file>_check.txt when it exists).
+# lied: never = everything he says is true, so his replies are never marked as lies, whatever the model flags.
+lied: never

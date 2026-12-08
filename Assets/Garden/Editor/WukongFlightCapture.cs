@@ -1,4 +1,4 @@
-// Take-off + flight check (batch) for the new holding pose: WukongFlight scene, standing 1.5 s, then take off and fly ~8 s.
+﻿// Take-off + flight check (batch) for the new holding pose: WukongFlight scene, standing 1.5 s, then take off and fly ~8 s.
 // Logs per frame: staff renderers count, staff jump per frame (flicker / double staff check), staff-to-right-hand distance.
 //   Unity -batchmode -force-d3d12 -projectPath <WuzhuangCase> -executeMethod WukongFlightCapture.BatchRun
 // Output: _models/courtyard_atlas/capture/flight_v21/NNNN.jpg + flight_v21_log.txt

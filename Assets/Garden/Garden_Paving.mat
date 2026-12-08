@@ -11,7 +11,8 @@ Material:
   m_Shader: {fileID: 4800000, guid: 4b151373d1f5a5f4386628bc498a100c, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _HOLE
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
@@ -25,8 +26,12 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 12e88cf3ffc5db841945d9cd4aa08f60, type: 3}
-        m_Scale: {x: 13.333333, y: 13.333333}
+        m_Texture: {fileID: 2800000, guid: fe7eb01c5c9ff32409ae198683129e8d, type: 3}
+        m_Scale: {x: 20, y: 20}
+        m_Offset: {x: 0, y: 0}
+    - _HoleTex:
+        m_Texture: {fileID: 2800000, guid: b48d97662a387c04fae0effbb86c08e7, type: 3}
+        m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
         m_Texture: {fileID: 2800000, guid: 12e88cf3ffc5db841945d9cd4aa08f60, type: 3}
@@ -54,6 +59,7 @@ Material:
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Hole: {r: -2.5795276, g: -3.7004495, b: 2.6, a: 0}
     - _ShadowTint: {r: 0.62, g: 0.68, b: 0.82, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

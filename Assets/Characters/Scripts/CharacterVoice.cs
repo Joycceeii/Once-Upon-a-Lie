@@ -1,4 +1,4 @@
-﻿// Character voice + lip sync.
+// Character voice + lip sync.
 //   PlayLine(clip)            play a line; the mouth follows it, closes when silent
 //   BeginStream/PushSamples/EndStream   streaming PCM (e.g. a TTS service) -> same lip sync
 //   SetVisemes(a,i,u,e,o)     external driver (e.g. a uLipSync bridge) instead of the built-in analyzer
@@ -37,7 +37,9 @@ public class CharacterVoice : MonoBehaviour
 
     public AudioClip CurrentClip => playing;
     public double PlaybackTime => playing ? Time.timeAsDouble - playStart : 0;
-    public bool IsSpeaking => (playing && Time.timeAsDouble - playStart < playing.length) || streaming || stream.Count > 0;
+    // speaking while the line's time has not run out, or while the AudioSource is still playing that same clip
+    // (the source can end a frame later than the clock says; clearing early made the bridge restart the line forever)
+    public bool IsSpeaking => (playing && (Time.timeAsDouble - playStart < playing.length || (src && src.isPlaying && src.clip == playing))) || streaming || stream.Count > 0;
 
     void Awake()
     {
@@ -62,6 +64,17 @@ public class CharacterVoice : MonoBehaviour
     }
 
     public void Stop() { src.Stop(); playing = null; StopStream(); }
+
+    /// <summary>drive the mouth from a clip that the AudioSource is already playing (does not restart the sound)</summary>
+    public void Follow(AudioClip clip)
+    {
+        if (!clip) return;
+        StopStream();
+        clipCh = clip.channels; clipRate = clip.frequency;
+        clipData = new float[clip.samples * clip.channels];
+        if (clip.loadType != AudioClipLoadType.DecompressOnLoad || !clip.GetData(clipData, 0)) clipData = null;
+        playing = clip; playStart = Time.timeAsDouble - (src && src.clip == clip ? src.time : 0f);
+    }
 
     /// <summary>Start a streamed line (e.g. TTS). Push mono float PCM with PushSamples; call EndStream when done.</summary>
     public void BeginStream(int sampleRate)

@@ -51,3 +51,15 @@ ignore.conf
 /_tools/
 /Tools/
 /ArtSource/
+
+# ---- local scratch / backups at project root (added 2026-12-08)
+/_backup*/
+/Backups_*/
+/_detail_photos/
+/shots_*/
+/_archive*/
+/_share/
+/*.log
+/.gitignore.bak*
+/*.jpg
+/*.png

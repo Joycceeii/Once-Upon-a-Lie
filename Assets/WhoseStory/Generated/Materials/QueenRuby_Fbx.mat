@@ -388,12 +388,12 @@ Material:
     - _simpleUI: 0
     - _utsTechnique: 0
     m_Colors:
-    - _1st_ShadeColor: {r: 0.5176471, g: 0.07333334, b: 0.13294119, a: 1}
-    - _2nd_ShadeColor: {r: 0.5176471, g: 0.07333334, b: 0.13294119, a: 1}
+    - _1st_ShadeColor: {r: 0.55215687, g: 0.07333334, b: 0.14705883, a: 1}
+    - _2nd_ShadeColor: {r: 0.55215687, g: 0.07333334, b: 0.14705883, a: 1}
     - _AngelRingMaskColor: {r: 0, g: 1, b: 0, a: 1}
     - _AngelRing_Color: {r: 1, g: 1, b: 1, a: 1}
     - _Ap_RimLightColor: {r: 1, g: 1, b: 1, a: 1}
-    - _BaseColor: {r: 0.5882353, g: 0.08627451, b: 0.1254902, a: 1}
+    - _BaseColor: {r: 0.627451, g: 0.08627451, b: 0.14117648, a: 1}
     - _BaseColorMap_MipInfo: {r: 0, g: 0, b: 0, a: 0}
     - _BaseColorMaskColor: {r: 1, g: 1, b: 1, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}

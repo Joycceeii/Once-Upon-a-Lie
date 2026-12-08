@@ -12,6 +12,9 @@
 //                                         "startled" trigger the tail; empty / "calm" do nothing. lied == true can be passed
 //                                         as emotionTag "lying".
 //   TriggerTell(type, intensity)        - direct call (cut-scenes, scripted moments, debugging).
+// Review 2026-12-07: in the garden the tells fire mainly on a lie (OnLie, from GardenInterrogationBridge when a reply has
+// lied == true) and when one of this suspect's key pieces of evidence is held up to him (OnEvidenceShown). The keyword
+// path (OnPlayerQuestion) only fires from the bridge when keywordTells is on. SuspectIdleLife (idle motion) is separate.
 // Keyword list and cooldown are editable in the Inspector. Test in CharacterTest: type a question in the box at the bottom
 // of the Game view and press Enter, or press Y to trigger the tell directly.
 using System;
@@ -41,6 +44,12 @@ public class SuspectTells : MonoBehaviour
     { "人参果", "果子", "偷", "后园", "园子", "树", "推倒", "镇元", "清风", "明月", "那天晚上", "昨晚" };
     [Tooltip("words that never count (e.g. a question about a different tree)")]
     public List<string> ignoreWords = new List<string>();
+    [Tooltip("the garden bridge also fires a tell on sensitive words in the question (off: only lies and key evidence)")]
+    public bool keywordTells = false;
+    [Header("Key evidence (EvidenceItem ids that make him react when shown; empty = default for the tell type)")]
+    public List<string> keyEvidence = new List<string>();
+    [Tooltip("pieces that shake him badly (2026-12-08, evidence required): the tell ignores the cooldown and is held twice as long; empty = default (Wukong: lantern, tunic)")]
+    public List<string> strongEvidence = new List<string>();
     public float cooldown = 4f;
     public float holdSeconds = 2.2f;
 
@@ -72,6 +81,24 @@ public class SuspectTells : MonoBehaviour
     {
         if (!tail) tail = GetComponent<TailCurve>();
         if (!animator) animator = GetComponent<Animator>();
+        if (keyEvidence == null || keyEvidence.Count == 0)
+            keyEvidence = defaultTell == "ear_flap" ? new List<string> { "tunic", "rake" }           // Bajie: the fruit stain, his rake
+                        : defaultTell == "grip_freeze" ? new List<string> { "tunic", "lantern" }      // Sha: things that point at Wukong
+                        : new List<string> { "striker", "tunic", "lantern" };                         // Wukong: his own deeds
+        if ((strongEvidence == null || strongEvidence.Count == 0) && defaultTell == "tail_up")
+            strongEvidence = new List<string> { "lantern", "tunic" };                                    // Wukong: the lantern and the tunic give him away
+    }
+
+    /// <summary>a reply marked as a lie starts (strong tell)</summary>
+    public bool OnLie() => TriggerTell(defaultTell, 0.9f, "lie");
+
+    /// <summary>a piece of evidence is held up to him; reacts only to his key pieces</summary>
+    public bool OnEvidenceShown(string evidenceId)
+    {
+        if (string.IsNullOrEmpty(evidenceId) || keyEvidence == null || !keyEvidence.Contains(evidenceId)) return false;
+        if (strongEvidence != null && strongEvidence.Contains(evidenceId))
+            return TriggerTell(defaultTell, 1f, "evidence-strong:" + evidenceId, force: true, holdScale: 2f);
+        return TriggerTell(defaultTell, 1f, "evidence:" + evidenceId);
     }
 
     // ------------------------------------------------------------------ inputs
@@ -97,11 +124,12 @@ public class SuspectTells : MonoBehaviour
     /// <summary>Fire a tell now (respects the cooldown). tellType: "tail_up" for now.</summary>
     public bool TriggerTell(string tellType = null, float intensity = 1f) => TriggerTell(tellType ?? defaultTell, intensity, "manual");
 
-    bool TriggerTell(string tellType, float intensity, string why)
+    float holdScaleNow = 1f;
+    bool TriggerTell(string tellType, float intensity, string why, bool force = false, float holdScale = 1f)
     {
-        if (Time.time - lastTell < cooldown) return false;
-        lastTell = Time.time; LastMatch = why;
-        if (tellType == "tail_up" && tail) tail.Alert(holdSeconds, intensity);
+        if (!force && Time.time - lastTell < cooldown) return false;
+        lastTell = Time.time; LastMatch = why; holdScaleNow = holdScale;
+        if (tellType == "tail_up" && tail) tail.Alert(holdSeconds * holdScale, intensity);
         else { tellStart = Time.time; tellKind = tellType; tellIntensity = Mathf.Clamp01(intensity); }
         TellTriggered?.Invoke(tellType, why);
         Debug.Log($"[SuspectTells] {name}: {tellType} ({why})");
@@ -115,6 +143,7 @@ public class SuspectTells : MonoBehaviour
     float TellEnvelope(out float t)
     {
         t = Time.time - tellStart;
+        float holdSeconds = this.holdSeconds * holdScaleNow;
         if (t < 0 || t > 0.25f + holdSeconds + 1.2f) return 0;
         if (t < 0.25f) return Smooth01(t / 0.25f);
         if (t < 0.25f + holdSeconds) return 1;

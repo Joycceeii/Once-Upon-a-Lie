@@ -1,4 +1,4 @@
-// Offline Play test of Interrogation_Garden (batch): builds the scene, enters Play mode and records from the player's eye.
+﻿// Offline Play test of Interrogation_Garden (batch): builds the scene, enters Play mode and records from the player's eye.
 // No OpenAI call is made (that would spend the user's API credit): the question goes through the same bridge entry
 // (GardenInterrogationBridge.OnQuestion, as InterrogationManager.QuestionPut does) and the "reply" is Wukong's pre-recorded
 // test line played on his InterrogationCharacter AudioSource, exactly like a TTS reply clip.

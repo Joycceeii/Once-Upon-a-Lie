@@ -1,4 +1,4 @@
-// Bajie / Shaseng capture (batch): Unity -batchmode -projectPath <WuzhuangCase> -executeMethod BSCapture.BatchRun
+﻿// Bajie / Shaseng capture (batch): Unity -batchmode -projectPath <WuzhuangCase> -executeMethod BSCapture.BatchRun
 // Builds the lip-sync profiles, rebuilds CharacterTest, plays at 30 fps:
 //   bajie_talk, shaseng_talk : face close-ups while each says his test line (same call as G / H)
 //   bajie_tell, shaseng_tell : an unrelated question, then a sensitive one (same path as the question box)
